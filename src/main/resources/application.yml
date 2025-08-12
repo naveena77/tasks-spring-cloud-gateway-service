@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: tasks-spring-cloud-gateway-service
+  cloud:
+    gateway:
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedHeaders: "*"
+            allowedMethods: "*"
+      routes:
+        - id: tasks-user-route
+          uri: ${TASKS_USER_ROUTE_URI:http://localhost:8081}
+          predicates:
+            - Path=/tasks/user/service/**
+          filters:
+            - PrefixPath=/api
+            - AddResponseHeader=X-Powered-By, Tasks Gateway Service
+        - id: tasks-management-route
+          uri: ${TASKS_ROUTE_URI:http://localhost:8082}
+          predicates:
+            - Path=/tasks/management/service/**
+          filters:
+            - PrefixPath=/api
+            - AddResponseHeader=X-Powered-By, Tasks Gateway Service
+        - id: tasks-logs-route
+          uri: ${TASKS_ROUTE_URI:http://localhost:8083}
+          predicates:
+            - Path=/tasks/log/service/**
+          filters:
+            - PrefixPath=/api
+            - AddResponseHeader=X-Powered-By, Tasks Gateway Service
+
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+    fetchRegistry: true
+  instance:
+    leaseRenewalIntervalInSeconds: 1
+    leaseExpirationDurationInSeconds: 2
+
+server:
+  port: 8080
+
